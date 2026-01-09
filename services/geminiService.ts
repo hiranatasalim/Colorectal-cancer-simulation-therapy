@@ -8,39 +8,51 @@ export const runSimulation = async (
   therapies: Therapy[]
 ): Promise<SimulationResult> => {
   
-  const therapyNames = therapies.map(t => t.name).join(', ');
+  const therapyDetails = therapies.map(t => `
+    - Therapy: ${t.name}
+      Protocol Details:
+      * Dosage: ${t.technicalDetails.dosage}
+      * Route: ${t.technicalDetails.route}
+      * Frequency: ${t.technicalDetails.frequency}
+      * Duration: ${t.technicalDetails.duration}
+      * Mechanism: ${t.description}
+  `).join('\n');
 
   const prompt = `
-    Act as an expert oncologist and medical researcher.
-    Simulate the physiological and molecular response of a patient with the following Colorectal Cancer profile:
-    - Origin Cell: ${profile.originCell}
-    - Location: ${profile.location}
-    - Stage: ${profile.stage}
+    Act as an expert oncologist and medical researcher (MD/PhD).
+    Perform a high-fidelity biological simulation for a Colorectal Cancer patient with these parameters:
+    - Origin Cell Type: ${profile.originCell}
+    - Anatomical Location: ${profile.location}
+    - Clinical Stage: ${profile.stage}
 
-    The patient is undergoing the following combination of therapies:
-    ${therapyNames}
+    The patient is being treated with the following specific therapeutic regimen:
+    ${therapyDetails}
 
-    Provide a realistic, scientific simulation of the outcome. 
-    Consider drug interactions, the efficacy of treatments on the specific stage/location, and the biological nature of the origin cell.
+    Task:
+    Simulate the clinical and molecular outcome based on the interaction between the specific cancer phenotype and the exact dosages/routes provided.
     
-    For "Quantum Medicine" or experimental therapies, strictly apply current scientific consensus or plausible theoretical mechanisms (e.g., Proton therapy is real physics; Resonance therapy might be placebo or highly experimental with low efficacy evidence unless specified otherwise).
+    Guidelines:
+    1. Analyze Synergies: How does ${therapies.map(t => t.name).join(' + ')} interact? (e.g., Radiosensitization, cumulative toxicity).
+    2. Analyze Resistance: Does the ${profile.originCell} type confer resistance (e.g., Stem cells resistant to standard chemo)?
+    3. Realistic Timeline: Consider the duration listed in the protocols.
+    4. For "Quantum/Experimental" therapies, use available literature or theoretical physics principles if clinical data is sparse.
 
-    Return the result strictly in JSON format.
+    Return the result strictly in JSON format matching the schema.
   `;
 
   const schema: Schema = {
     type: Type.OBJECT,
     properties: {
-      prognosis: { type: Type.STRING, description: "Short summary of the outcome (e.g. 'Complete Remission', 'Partial Response', 'Progression')." },
-      tumorSizeReduction: { type: Type.NUMBER, description: "Percentage of tumor mass reduction (can be negative if grew). e.g., 95 or -10." },
-      healthIndex: { type: Type.NUMBER, description: "Patient's overall systemic health status (0-100) post-treatment." },
-      survivalProbability: { type: Type.NUMBER, description: "5-year survival probability percentage (0-100)." },
-      narrative: { type: Type.STRING, description: "A detailed paragraph explaining the biological interaction between the cancer and the therapies." },
-      molecularResponse: { type: Type.STRING, description: "Specific explanation of what happened at the cellular/molecular level (e.g., DNA damage, apoptosis, immune activation)." },
+      prognosis: { type: Type.STRING, description: "Clinical Prognosis (e.g. 'Complete Metabolic Response', 'Stable Disease')." },
+      tumorSizeReduction: { type: Type.NUMBER, description: "Percentage of tumor mass reduction (negative value indicates growth). e.g., 98.5 or -12." },
+      healthIndex: { type: Type.NUMBER, description: "Systemic Performance Status (Karnofsky score 0-100) post-treatment." },
+      survivalProbability: { type: Type.NUMBER, description: "5-year Overall Survival (OS) probability percentage (0-100)." },
+      narrative: { type: Type.STRING, description: "Detailed clinical summary describing the patient's response trajectory, resistance mechanisms encountered, and final outcome." },
+      molecularResponse: { type: Type.STRING, description: "Deep dive into the cellular level: DNA adduct formation, apoptosis pathways (intrinsic/extrinsic), immune cell infiltration (TILs), etc." },
       sideEffects: { 
         type: Type.ARRAY, 
         items: { type: Type.STRING },
-        description: "List of significant side effects experienced."
+        description: "List of specific adverse events (CTCAE terminology) based on the dosages provided."
       }
     },
     required: ["prognosis", "tumorSizeReduction", "healthIndex", "survivalProbability", "narrative", "molecularResponse", "sideEffects"]
@@ -62,13 +74,12 @@ export const runSimulation = async (
     return JSON.parse(text) as SimulationResult;
   } catch (error) {
     console.error("Simulation failed:", error);
-    // Fallback for demo purposes if API fails or quota exceeded
     return {
       prognosis: "Simulation Error",
       tumorSizeReduction: 0,
       healthIndex: 50,
       survivalProbability: 0,
-      narrative: "The simulation could not be completed due to a connection error. Please check your API key and try again.",
+      narrative: "The simulation could not be completed. Please check API configuration.",
       molecularResponse: "N/A",
       sideEffects: ["None"]
     };

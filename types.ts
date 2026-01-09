@@ -29,11 +29,19 @@ export enum TherapyCategory {
   Quantum = 'Quantum/Alternative'
 }
 
+export interface TechnicalDetails {
+  dosage: string;
+  route: string;
+  frequency: string;
+  duration: string;
+}
+
 export interface Therapy {
   id: string;
   name: string;
   category: TherapyCategory;
   description: string;
+  technicalDetails: TechnicalDetails;
 }
 
 export interface CancerProfile {
