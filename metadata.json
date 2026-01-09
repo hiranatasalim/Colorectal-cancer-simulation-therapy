@@ -1,0 +1,5 @@
+{
+  "name": "OncoSim: Colorectal",
+  "description": "A realistic, AI-powered simulator for colorectal cancer treatment responses, analyzing conventional, surgical, and innovative therapies including CRISPR and Quantum Medicine.",
+  "requestFramePermissions": []
+}
